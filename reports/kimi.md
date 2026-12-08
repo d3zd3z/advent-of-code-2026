@@ -21,7 +21,9 @@ workspace outside the repo, separate config, macOS sandbox), now with the
 | 8 | ✅ | ✅ | 1m23s | 16 | 16 | 7,095 | $0.120 |
 | **Total** | 8/8 | 8/8 | **27m37s** | **147** | **163** | **98,035** | **$2.071** |
 
-Cost is opencode's per-message figure; recomputed from the token counts at
+Cost is what OpenRouter reported for each request, as recorded by opencode
+(it depends on which provider OpenRouter routed each request to; see
+`kimi31.md`); recomputed from the token counts at
 OpenRouter's published prices ($0.19 / $15.90 per million input / output
 tokens, $0.18 per million cache reads) it is $2.18. Output is expensive for
 this model, but Kimi wrote far less than GLM (98K tokens against 400K), so

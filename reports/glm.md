@@ -25,7 +25,9 @@ correct. Answers were checked against the accepted ones in `answers.tsv`
 
 \* Includes about 6 minutes waiting on a hung test (below).
 
-Cost is opencode's per-message figure. Recomputing it from the session's
+Cost is what OpenRouter reported for each request, as recorded by opencode
+(it depends on which provider OpenRouter routed each request to; see
+`kimi31.md`). Recomputing it from the session's
 token counts at OpenRouter's published prices ($1.40 / $4.40 per million
 input / output tokens, $0.26 per million cache reads) gives $6.71, so it is
 about right. GLM is cheaper per token than Opus but used far more tokens:

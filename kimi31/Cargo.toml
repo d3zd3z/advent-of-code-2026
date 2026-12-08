@@ -1,0 +1,18 @@
+[package]
+name = "aoc2026-kimi31"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+# Each day's solution is a binary at src/bin/dayNN.rs, e.g.
+#   cargo run --release --bin day01 -- inputs/day-01a.txt
+# Shared helpers live in src/lib.rs (crate name: aoc).
+
+[lib]
+name = "aoc"
+path = "src/lib.rs"
+
+[dependencies]
+
+[profile.release]
+debug = 1
