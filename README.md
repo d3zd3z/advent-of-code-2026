@@ -61,4 +61,7 @@ here after each run.
 - `tools/opencode/run_days.sh NAME PROVIDER/MODEL FROM TO` — run days in
   order (part 1, then part 2 in the same session), checking each answer
   against `reports/answers.tsv`; stops at the first wrong or missing answer.
+  A watchdog stops any program the model runs from its `target/` directory
+  after 10 minutes (`OC_KILL_AFTER`), so a runaway test can't stall a run;
+  `tools/opencode/test_watchdog.sh` tests it.
 - `tools/opencode/oc_report.py NAME DAY...` — transcript reports and audit.

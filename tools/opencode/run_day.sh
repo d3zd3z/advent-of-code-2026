@@ -22,14 +22,54 @@ recorded() {  # last answers.md row for this day/part (part written 1/2 or a/b)
         END { print a }' "$ws/answers.md" | tr -d '`*'
 }
 
-run() {  # run PART PROMPT [SESSION]
+# Watchdog: stop a program the model runs from target/ (a solution or test
+# binary) once it has run for 10 minutes, since a runaway program otherwise
+# leaves the model waiting on it until the 45-minute limit. Only descendants
+# of this run's opencode process are considered. The model sees the program
+# end as killed; each kill is logged, printed, and noted in the report.
+KILL_AFTER=${OC_KILL_AFTER:-600}
+watchdog() {  # watchdog ROOT_PID LOG
+    while sleep "${OC_WATCH_EVERY:-20}"; do
+        ps -axo pid=,ppid=,etime=,command= | awk -v root="$1" -v lim="$KILL_AFTER" '
+            { pid[NR] = $1; parent[$1] = $2; et[NR] = $3; exe[NR] = $4 }
+            END {
+                for (i = 1; i <= NR; i++) {
+                    if (index(exe[i], "target/") == 0) continue
+                    q = parent[pid[i]]; mine = 0
+                    for (h = 0; h < 64 && q != "" && q > 1; h++) {
+                        if (q == root) { mine = 1; break }
+                        q = parent[q]
+                    }
+                    if (!mine) continue
+                    n = split(et[i], a, /[-:]/)
+                    s = a[n] + a[n-1] * 60
+                    if (n >= 3) s += a[n-2] * 3600
+                    if (n >= 4) s += a[n-3] * 86400
+                    if (s >= lim) print pid[i], et[i], exe[i]
+                }
+            }' | while read -r pid el exe; do
+            if [ -n "${OC_WATCH_DRY:-}" ]; then
+                echo "watchdog would kill $pid $exe after $el" >> "$2"
+            else
+                kill "$pid" 2>/dev/null && echo "watchdog killed $exe after $el" >> "$2"
+            fi
+        done
+    done
+}
+
+run() {  # run PART PROMPT [SESSION] (the watchdog above runs alongside)
     part=$1 prompt=$2
     set -- --standalone --archived --format json -m "$model" --title "$m day $dd"
     [ -n "${sid:-}" ] && set -- "$@" --session "$sid"
     start=$(date +%s)
+    : > "$log-part$part.watchdog"
     (cd "$ws" && oc_env timeout 2700 sandbox-exec -f "$OC_BASE/sandbox.sb" \
-        opencode run "$@" "$prompt") > "$log-part$part.jsonl" 2> "$log-part$part.err"
-    rc=$?
+        opencode run "$@" "$prompt") > "$log-part$part.jsonl" 2> "$log-part$part.err" &
+    oc=$!
+    watchdog "$oc" "$log-part$part.watchdog" & wd=$!
+    wait "$oc"; rc=$?
+    kill "$wd" 2>/dev/null; wait "$wd" 2>/dev/null
+    [ -s "$log-part$part.watchdog" ] && sed "s/^/day $day part $part: /" "$log-part$part.watchdog"
     echo "day $day part $part: opencode exit $rc after $(( $(date +%s) - start ))s"
     [ -z "${sid:-}" ] && sid=$(head -1 "$log-part$part.jsonl" | python3 -I -c 'import json,sys; print(json.loads(sys.stdin.read())["sessionID"])' 2>/dev/null)
     echo "$sid" > "$log.session"
