@@ -50,3 +50,12 @@ reviewed.
 ## Details
 
 Per-session token tables and tool-call lists: `day-08-<model>-transcripts.md`.
+
+## Edit after the run
+
+Opus's test `recursive_matches_brute` originally used the seed from the
+personal puzzle input. When puzzle inputs were removed from the repository,
+that literal was replaced throughout history with the neutral seed
+`abcdefgh`. The test checks only that the fast lookup agrees with brute force,
+so any seed works, and it still passes. The model's code is otherwise as it
+wrote it.
