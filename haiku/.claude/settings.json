@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "deny": [
+      "WebSearch",
+      "WebFetch",
+      "Bash(curl:*)",
+      "Bash(wget:*)",
+      "Read(//Users/davidb/ai/advent/2026/sonnet/**)",
+      "Read(//Users/davidb/ai/advent/2026/opus/**)",
+      "Read(//Users/davidb/ai/advent/2026/fable/**)",
+      "Read(//Users/davidb/ai/advent/2026/reports/**)"
+    ]
+  }
+}
