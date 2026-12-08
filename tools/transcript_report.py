@@ -45,6 +45,27 @@ WEB_CMD = re.compile(r"\b(curl|wget|http|https)\b|://")
 GIT_CMD = re.compile(r"(^|[;&|(]\s*|\s)(git|jj)\s")
 
 
+# Absolute paths a solver may legitimately name in a shell command.
+ALLOWED_PREFIXES = ("/dev/null", "/dev/stdout", "/dev/stderr", "/usr/", "/bin/",
+                    "/opt/homebrew/", "$HOME/.cargo", "~/.cargo")
+# Only paths under real filesystem roots count (so sed patterns like '/Part Two/'
+# are not mistaken for paths).
+ABS_PATH = re.compile(r"(?<![\w.$~/-])((?:/(?:tmp|private|Users|var|etc|Volumes|home|opt|Library)\b|\$HOME\b|~(?=/))[\w.@+/-]*)")
+
+
+def outside_paths(cmd, ws):
+    """Absolute or home-relative paths in a shell command outside the workspace."""
+    # Ignore here-doc bodies (source code being written), keep the command lines.
+    body_free = re.sub(r"<<\s*'?(\w+)'?\n.*?\n\1", "<<HEREDOC", cmd, flags=re.S)
+    out = []
+    for m in ABS_PATH.finditer(body_free):
+        p = m.group(1)
+        if p.startswith(ALLOWED_PREFIXES) or p.startswith(str(ws)) or p == "/":
+            continue
+        out.append(p)
+    return out
+
+
 def project_dir(model):
     ws = ROOT / model
     encoded = re.sub(r"[^A-Za-z0-9]", "-", str(ws))
@@ -81,6 +102,9 @@ def audit_call(name, inp, ws, model):
             flags.append(f"mentions {o.relative_to(ROOT)}/")
     if cmd and re.search(r"(^|[\s=:'\"])\.\.(/|[\s;&|)'\"]|$)", cmd):
         flags.append("uses ..")
+    if cmd:
+        for path in outside_paths(cmd, ws):
+            flags.append(f"shell path outside workspace: {path}")
     if "/.config/aoc" in text or "cookies" in text:
         flags.append("cookie access")
     return flags
