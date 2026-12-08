@@ -15,7 +15,8 @@ directory is your entire workspace. The goal is to test what *you* can do.
 
 ## Layout
 
-- `problems/day-NNx.md` — puzzle text (`a` = part 1, `b` = part 2). Each one
+- `problems/day-NNx.md` — puzzle text: `day-NNa.md` is part 1, and `day-NNb.md`
+  (added once part 1 is solved) holds both parts. Each one
   contains a small worked example with its expected result.
 - `inputs/day-NNx.txt` — your personal puzzle input. Part 2 normally uses the
   same input as part 1.

@@ -16,15 +16,28 @@ directories.
 
 ## Top-level layout
 
-- `problems/day-NNx.md` — master copy of each puzzle text (`a` = part 1, `b` = part 2).
-- `inputs/day-NNx.txt` — master copy of the personal puzzle input.
-- `tools/distribute.sh day-NNx` — copy a puzzle and its input into every model dir.
-- `reports/` — transcript audits, results and cost data (not visible to the models).
+- `problems/day-NNx.md` — master copy of each puzzle text: `day-NNa.md` is part 1,
+  `day-NNb.md` is both parts (available once part 1 is solved).
+- `inputs/day-NNa.txt` — master copy of the personal puzzle input.
+- `tools/fetch.sh DAY` — fetch the puzzle text (and the input, once) and
+  distribute it to every model dir. Re-run after solving part 1 to get part 2.
+- `tools/submit.sh [-y] DAY PART ANSWER [MODEL]` — submit an answer (asks
+  first), log it to `reports/submissions.tsv`, and re-fetch on success.
+- `tools/distribute.sh day-NNx` — copy a puzzle and its input into every model
+  dir (called by `fetch.sh`).
+- `reports/` — transcript audits, results and cost data (not visible to the
+  models). `reports/answers.tsv` collects the accepted answers shown on each
+  day's page, for grading.
+
+The tools use the adventofcode.com session cookie in `~/.config/aoc/cookies.txt`
+(Netscape format, as exported from the browser; override with `AOC_COOKIES`).
+It must never be committed or placed inside a model directory. Requests identify
+themselves with a User-Agent naming this repository.
 
 ## Adding a day
 
-1. Fetch the puzzle text into `problems/day-NNa.md`. Part 2 needs a logged-in
-   session, so it has to be supplied by hand.
-2. Save the input as `inputs/day-NNa.txt` (or `day-NNa.txt` at the top level).
-3. Run `tools/distribute.sh day-NNa`.
-4. Run each model from inside its own directory, e.g. `cd opus && claude --model opus`.
+1. `tools/fetch.sh NN` — fetches part 1 and the input, then distributes them.
+2. Run each model from inside its own directory, e.g. `cd opus && claude --model opus`.
+3. Submit the first answer with `tools/submit.sh`; on success it fetches part 2
+   and distributes it.
+4. Run each model again for part 2.
