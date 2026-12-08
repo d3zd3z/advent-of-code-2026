@@ -8,8 +8,8 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-MODELS = ("haiku", "sonnet", "opus", "fable", "glm")
-NAMES = {"haiku": "Haiku 5.5", "sonnet": "Sonnet 5.5", "opus": "Opus 5.5", "fable": "Fable 5.2", "glm": "GLM 5.4"}
+MODELS = ("haiku", "sonnet", "opus", "fable", "glm", "kimi")
+NAMES = {"haiku": "Haiku 5.5", "sonnet": "Sonnet 5.5", "opus": "Opus 5.5", "fable": "Fable 5.2", "glm": "GLM 5.4", "kimi": "Kimi K3"}
 
 
 def parse(path):

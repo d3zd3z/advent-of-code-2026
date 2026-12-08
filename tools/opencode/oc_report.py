@@ -22,11 +22,18 @@ OC_BASE = ROOT.parent / "2026-opencode"
 DENIED = re.compile(r"Operation not permitted|Permission denied: |permission\.rejected")
 
 
-def tool_view(c):
-    """Map an opencode tool part to (Claude-style name, input) for audit_call."""
+def tool_view(c, ws):
+    """Map an opencode tool part to (Claude-style name, input) for audit_call.
+
+    opencode tools resolve relative paths against the workspace, so do the
+    same here (audit_call would otherwise resolve them against our cwd).
+    """
     name, inp = c.get("name"), dict(c.get("state", {}).get("input") or {})
     if name in ("shell", "bash"):
         return "Bash", inp
+    p = inp.get("path")
+    if p and not Path(p).is_absolute():
+        inp["path"] = str(ws / p)
     return name, inp
 
 
@@ -69,7 +76,7 @@ def summarize(path, ws, name):
             for c in m.get("content") or []:
                 if c.get("type") != "tool":
                     continue
-                n, inp = tool_view(c)
+                n, inp = tool_view(c, ws)
                 flags = audit_call(n, inp, ws, name)
                 st = c.get("state", {})
                 out = json.dumps(st.get("error") or st.get("content") or "")
