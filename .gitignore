@@ -2,3 +2,8 @@ target/
 .DS_Store
 .cache/
 *cookies*.txt
+
+# Puzzle texts and personal inputs: Advent of Code asks that these not be
+# published. They are fetched by tools/fetch.sh and stay local only.
+problems/
+inputs/
