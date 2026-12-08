@@ -19,5 +19,5 @@ for pair in "$@"; do
     out="reports/day-$nn-$m-transcripts.md"
     python3 -I tools/transcript_report.py "$m" "$sdir/subagents/agent-$id.jsonl" > "$out"
     grep -E '^- (Active|Requests|\*\*Cost)|^\| claude|^### Audit|— \*\*' "$out" | cut -c1-170
-    grep -c 'python3' "$out" | sed 's/^/   python3 calls: /'
+    python3 -I tools/python_use.py "$sdir/subagents/agent-$id.jsonl"
 done
