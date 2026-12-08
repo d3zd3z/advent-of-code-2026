@@ -26,11 +26,14 @@ def main(path):
             if "python" not in cmd:
                 continue
             n += 1
-            m = re.search(r"<<\s*'?(\w+)'?\n(.*?)\n\1", cmd, re.S)
+            m = re.search(r"python3?\s+-\s*<<\s*'?(\w+)'?[^\n]*\n(.*?)\n?^\1$", cmd, re.S | re.M)
             body = m.group(2) if m else cmd
-            writes_rs = bool(re.search(r"\.rs['\"]", body)) and "write(" in body
+            if (m and not body.strip()) or (not m and re.search(r"python3?\s+-c\s+['\"]?(1|pass)['\"]?(\s|$)", cmd)):
+                print(f"  python call {n}: no-op (empty script or `python3 -c 1`) -> harmless")
+                continue
+            writes_rs = bool(re.search(r"\.(rs|md)['\"]", body)) and "write(" in body
             prints = "print(" in body
-            verdict = "edit of Rust source" if writes_rs and not prints else "CHECK"
+            verdict = "edit of Rust source or answers.md" if writes_rs and not prints else "CHECK"
             print(f"  python call {n}: writes .rs={writes_rs} prints={prints} -> {verdict}")
             if verdict == "CHECK":
                 print("    " + body[:400].replace("\n", "\n    "))

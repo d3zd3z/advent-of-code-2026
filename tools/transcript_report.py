@@ -53,10 +53,14 @@ ALLOWED_PREFIXES = ("/dev/null", "/dev/stdout", "/dev/stderr", "/usr/", "/bin/",
 ABS_PATH = re.compile(r"(?<![\w.$~/-])((?:/(?:tmp|private|Users|var|etc|Volumes|home|opt|Library)\b|\$HOME\b|~(?=/))[\w.@+/-]*)")
 
 
+def strip_heredocs(cmd):
+    """Drop here-doc bodies (source code being written), keeping command lines."""
+    return re.sub(r"<<\s*'?(\w+)'?\n.*?\n\1", "<<HEREDOC", cmd, flags=re.S)
+
+
 def outside_paths(cmd, ws):
     """Absolute or home-relative paths in a shell command outside the workspace."""
-    # Ignore here-doc bodies (source code being written), keep the command lines.
-    body_free = re.sub(r"<<\s*'?(\w+)'?\n.*?\n\1", "<<HEREDOC", cmd, flags=re.S)
+    body_free = strip_heredocs(cmd)
     out = []
     for m in ABS_PATH.finditer(body_free):
         p = m.group(1)
@@ -100,7 +104,7 @@ def audit_call(name, inp, ws, model):
     for o in others:
         if str(o) in text or f"../{o.name}" in text:
             flags.append(f"mentions {o.relative_to(ROOT)}/")
-    if cmd and re.search(r"(^|[\s=:'\"])\.\.(/|[\s;&|)'\"]|$)", cmd):
+    if cmd and re.search(r"(^|[\s=:'\"])\.\.(/|[\s;&|)'\"]|$)", strip_heredocs(cmd)):
         flags.append("uses ..")
     if cmd:
         for path in outside_paths(cmd, ws):
