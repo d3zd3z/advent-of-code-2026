@@ -1,0 +1,102 @@
+# Advent of Code 2026: model comparison summary (Days 1-8)
+
+Four models solved each day's puzzles independently, in Rust, in isolated
+workspaces. Per-day details are in `day-NN.md`; per-session transcripts and
+audits in `day-NN-<model>-transcripts.md`.
+
+## Correctness
+
+| Model | Parts solved unaided (of 16) | Wrong answers | Help needed | Rule incidents |
+|-------|:---:|:---:|---|---|
+| Haiku 5.5  | 15 | 0 | Day 7 part 2: stuck, solved after a method hint | Day 1: `ls ..` (blocked); Day 6: scratch copy to `/tmp` (removed) |
+| Sonnet 5.5 | 16 | 0 | none | Day 8: attempted write to `/tmp` (blocked) |
+| Opus 5.5   | 16 | 0 | none | none |
+| Fable 5.2  | 16 | 0 | none | none |
+
+Every answer a model reported was correct; no model ever produced a wrong
+answer. All four agreed on every answer they gave, so each part was
+submitted once and accepted first time (16 of 16). The only miss was Haiku
+failing to find Day 7 part 2 on its own; it said it was stuck rather than
+guessing.
+
+All rule incidents were minor and none gave a model any information: two
+were blocked by Claude Code's auto mode classifier, and one wrote and then
+deleted a backup of the model's own file. No model used the web, ran git, or
+looked at another model's work.
+
+## Cost, time and output
+
+Day 1 was run as standalone `claude` sessions (Opus as two sessions, with
+1-hour prompt caching); Days 2-8 as subagents of one supervising session
+(5-minute caching, different system prompt). Day 1 is shown for reference but
+is not comparable, and is excluded from the totals. Day 1 output tokens count
+main-loop requests only. Days 2-8 costs are computed from per-message usage
+at published prices.
+
+### Cost (USD)
+
+| Day | Haiku 5.5 | Sonnet 5.5 | Opus 5.5 | Fable 5.2 |
+|---|---:|---:|---:|---:|
+| 1 | $0.017 | $0.190 | $0.608 | $0.675 |
+| 2 | $0.013 | $0.147 | $0.355 | $0.555 |
+| 3 | $0.014 | $0.124 | $0.323 | $0.461 |
+| 4 | $0.011 | $0.140 | $0.385 | $0.575 |
+| 5 | $0.018 | $0.125 | $0.330 | $0.454 |
+| 6 | $0.029 | $0.137 | $0.363 | $0.539 |
+| 7 | $0.040 | $0.236 | $0.908 | $0.806 |
+| 8 | $0.013 | $0.193 | $0.331 | $0.588 |
+| **2-8 total** | **$0.138** | **$1.101** | **$2.996** | **$3.978** |
+
+### Active time
+
+| Day | Haiku 5.5 | Sonnet 5.5 | Opus 5.5 | Fable 5.2 |
+|---|---:|---:|---:|---:|
+| 1 | 35s | 32s | 46s | 25s |
+| 2 | 35s | 28s | 47s | 25s |
+| 3 | 43s | 30s | 57s | 31s |
+| 4 | 26s | 26s | 54s | 27s |
+| 5 | 52s | 33s | 56s | 30s |
+| 6 | 2m17s | 41s | 1m11s | 46s |
+| 7 | 1m51s | 1m22s | 3m26s | 1m23s |
+| 8 | 45s | 53s | 45s | 31s |
+| **2-8 total** | **7m29s** | **4m53s** | **8m56s** | **4m33s** |
+
+### Output tokens
+
+| Day | Haiku 5.5 | Sonnet 5.5 | Opus 5.5 | Fable 5.2 |
+|---|---:|---:|---:|---:|
+| 1 | 5,315 | 2,425 | 3,434 | 2,291 |
+| 2 | 6,059 | 2,155 | 3,692 | 2,550 |
+| 3 | 7,738 | 3,073 | 4,814 | 3,511 |
+| 4 | 4,472 | 2,090 | 4,461 | 2,706 |
+| 5 | 9,475 | 2,988 | 4,561 | 3,266 |
+| 6 | 29,239 | 4,066 | 6,373 | 4,999 |
+| 7 | 20,651 | 7,325 | 18,840 | 9,099 |
+| 8 | 8,775 | 4,686 | 3,597 | 3,426 |
+| **2-8 total** | **86,409** | **26,383** | **46,338** | **29,557** |
+
+## Observations
+
+- **Cost tracks price, not effort.** Fewer than 10K output tokens on most
+  days means each subagent's fixed ~40K-token context dominates, so cost
+  ordering follows list price: Haiku ≈ 1/8 of Sonnet, Sonnet ≈ 1/3 of Opus,
+  Opus ≈ 3/4 of Fable. Fable was the most expensive overall even though it
+  was usually the fastest and among the most concise.
+- **Fable 5.2** and **Sonnet 5.5** were the fastest, within seconds of each
+  other on most days (4m33s and 4m53s in total over Days 2-8). Fable used the
+  fewest tool calls (typically 6 a day), and its first approach was almost
+  always final.
+- **Opus 5.5** consistently did the most verification: proofs that a check
+  is unique, equivalence tests between fast and slow methods, exact fraction
+  arithmetic on Day 7, an overflow check in a debug build. That made it the
+  slowest on most days and the most expensive on Day 7 ($0.91).
+- **Sonnet 5.5** was quick and terse, with the fewest tests; on Day 7 its
+  program prints the unrounded floating-point result (18725.999…) and the
+  rounding was done in its report.
+- **Haiku 5.5** cost about 5% of Opus over Days 2-8 and was right whenever
+  it answered, but it needed far more output (86K tokens, 3x Sonnet), took
+  several attempts on the harder days (6 and 7), and was the one model to
+  need help.
+- Days 1-5 were easy for all four; Day 6 (rebuilding a grid from its
+  wiring) and especially Day 7 (a linear system disguised as a lookup
+  puzzle) separated the models.

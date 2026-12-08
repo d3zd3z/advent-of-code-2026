@@ -23,6 +23,12 @@ directories.
   distribute it to every model dir. Re-run after solving part 1 to get part 2.
 - `tools/submit.sh [-y] DAY PART ANSWER [MODEL]` — submit an answer (asks
   first), log it to `reports/submissions.tsv`, and re-fetch on success.
+- `tools/check_day.sh DAY SESSION_DIR model=ID ...` — rebuild and test every
+  model's solution, write its transcript audit, classify `python3` use
+  (`tools/python_use.py`); exits 1 on anything needing review, so it gates
+  submission.
+- `tools/transcript_report.py`, `tools/summary.py` — per-session audit and
+  cost reports, and the cross-day summary tables.
 - `tools/distribute.sh day-NNx` — copy a puzzle and its input into every model
   dir (called by `fetch.sh`).
 - `reports/` — transcript audits, results and cost data (not visible to the
@@ -33,6 +39,8 @@ The tools use the adventofcode.com session cookie in `~/.config/aoc/cookies.txt`
 (Netscape format, as exported from the browser; override with `AOC_COOKIES`).
 It must never be committed or placed inside a model directory. Requests identify
 themselves with a User-Agent naming this repository.
+
+Results so far: `reports/summary.md`.
 
 ## Adding a day
 
