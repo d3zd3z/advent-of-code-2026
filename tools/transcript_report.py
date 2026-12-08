@@ -2,11 +2,13 @@
 """Summarize and audit Claude Code transcripts for one model's workspace.
 
 Usage:
-    transcript_report.py MODEL [SESSION_ID_PREFIX ...]
+    transcript_report.py MODEL [SESSION_ID_PREFIX | PATH.jsonl ...]
 
 MODEL is a workspace directory name (haiku, sonnet, opus, fable). Transcripts
 are read from ~/.claude/projects/<encoded workspace path>/*.jsonl. With session
-id prefixes, only those sessions are reported.
+id prefixes, only those sessions are reported. Explicit .jsonl paths (such as
+subagent transcripts, which live under the parent session's directory) are
+reported instead, audited against MODEL's workspace.
 
 For each session this prints, as Markdown:
   - the first user prompt, start time, active time and API time
@@ -84,27 +86,54 @@ def audit_call(name, inp, ws, model):
     return flags
 
 
+# A follow-up sent to a subagent with SendMessage is a meta user record.
+FOLLOW_UP = "The coordinator sent a message"
+
+
+def prompt_texts(r):
+    """Typed prompt text in a user record: [] for tool results and meta records."""
+    if r.get("type") != "user":
+        return []
+    c = r["message"]["content"]
+    texts = [c] if isinstance(c, str) else [
+        b["text"] for b in c if b.get("type") == "text"]
+    texts = [x.strip() for x in texts if x.strip()]
+    if r.get("isMeta"):
+        texts = [x for x in texts if x.startswith(FOLLOW_UP)]
+    return texts
+
+
+def is_prompt(r):
+    """True for a user record carrying typed text (not just tool results)."""
+    return bool(prompt_texts(r))
+
+
+
 def summarize(path, ws, model):
     prompts, calls, cost_state = [], [], None
     by_id = {}  # tool_use id -> index into calls
     usage = {}  # message id -> (model, usage); records repeat per content block
     active_ms = 0
     first = last = None
+    turns = []  # [start, end] timestamps of each prompt-to-last-record turn
     for line in path.open():
         r = json.loads(line)
         t = r.get("type")
         if r.get("timestamp"):
             first = first or r["timestamp"]
             last = r["timestamp"]
+            if turns and not is_prompt(r):
+                turns[-1][1] = last
         if t == "cost-state":
             cost_state = r
         elif t == "system" and r.get("subtype") == "turn_duration":
             active_ms += r.get("durationMs", 0)
-        elif t == "user" and not r.get("isMeta"):
+        elif t == "user":
             c = r["message"]["content"]
-            texts = [c] if isinstance(c, str) else [
-                b["text"] for b in c if b.get("type") == "text"]
-            prompts += [x.strip() for x in texts if x.strip()]
+            texts = prompt_texts(r)
+            if texts and r.get("timestamp"):
+                turns.append([r["timestamp"], r["timestamp"]])
+            prompts += texts
             if not isinstance(c, str):
                 for b in c:
                     if b.get("type") == "tool_result" and b.get("is_error"):
@@ -122,6 +151,8 @@ def summarize(path, ws, model):
                     by_id[b["id"]] = len(calls)
                     calls.append((b["name"], b["input"],
                                   audit_call(b["name"], b["input"], ws, model)))
+    if not active_ms:  # subagent transcripts have no turn_duration records
+        active_ms = sum((ts(b) - ts(a)).total_seconds() * 1000 for a, b in turns)
     return dict(prompts=prompts, calls=calls, cost_state=cost_state,
                 usage=usage, active_ms=active_ms, first=first, last=last)
 
@@ -148,9 +179,13 @@ def transcript_cost(usage):
 
 def report(model, prefixes):
     pdir, ws = project_dir(model)
+    paths = [Path(p) for p in prefixes if p.endswith(".jsonl")]
+    prefixes = [p for p in prefixes if not p.endswith(".jsonl")]
     files = sorted(pdir.glob("*.jsonl"), key=lambda f: f.stat().st_mtime)
     if prefixes:
         files = [f for f in files if any(f.stem.startswith(p) for p in prefixes)]
+    if paths:
+        files = (files if prefixes else []) + paths
     if not files:
         sys.exit(f"no transcripts in {pdir}")
     grand = 0.0
@@ -170,9 +205,14 @@ def report(model, prefixes):
               f" tool time {fmt_ms(cs.get('totalToolDuration', 0))})")
         print(f"- Requests (main loop): {len(s['usage'])}; tool calls: {len(s['calls'])}")
         cost = cs.get("totalCostUSD")
+        tc = transcript_cost(s["usage"])
         if cost is not None:
             grand += cost
             print(f"- **Cost (Claude Code): ${cost:.4f}**")
+        elif tc and all(c is not None for _, c in tc.values()):
+            cost = sum(c for _, c in tc.values())
+            grand += cost
+            print(f"- **Cost (from transcript usage; no cost-state record): ${cost:.4f}**")
         print()
         print("| Model | Input | Output | Cache write | Cache read | Cost |")
         print("|---|---:|---:|---:|---:|---:|")
@@ -180,7 +220,7 @@ def report(model, prefixes):
             print(f"| {mdl} | {mu['inputTokens']:,} | {mu['outputTokens']:,} |"
                   f" {mu['cacheCreationInputTokens']:,} | {mu['cacheReadInputTokens']:,} |"
                   f" ${mu['costUSD']:.4f} |")
-        for mdl, (t, c) in transcript_cost(s["usage"]).items():
+        for mdl, (t, c) in tc.items():
             cstr = f"${c:.4f}" if c is not None else "?"
             print(f"| {mdl} (transcript check) | {t[0]:,} | {t[1]:,} |"
                   f" {t[2] + t[3]:,} | {t[4]:,} | {cstr} |")
