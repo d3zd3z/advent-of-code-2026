@@ -49,3 +49,16 @@ Results so far: `reports/summary.md`.
 3. Submit the first answer with `tools/submit.sh`; on success it fetches part 2
    and distributes it.
 4. Run each model again for part 2.
+
+## Other models (opencode)
+
+Models outside Claude run through opencode and OpenRouter, in workspaces
+outside this repository (`../2026-opencode/NAME`) under a macOS sandbox; see
+`reports/glm.md` for why. Their code and answers are copied into `NAME/`
+here after each run.
+
+- `tools/opencode/setup.sh NAME` — create the workspace and its repo copy.
+- `tools/opencode/run_days.sh NAME PROVIDER/MODEL FROM TO` — run days in
+  order (part 1, then part 2 in the same session), checking each answer
+  against `reports/answers.tsv`; stops at the first wrong or missing answer.
+- `tools/opencode/oc_report.py NAME DAY...` — transcript reports and audit.

@@ -1,5 +1,9 @@
 # Advent of Code 2026: model comparison summary (Days 1-8)
 
+GLM 5.4 was added later, run through opencode and OpenRouter rather than
+Claude Code; see `glm.md`. Its times and costs come from a different
+harness, so compare them with care.
+
 Four models solved each day's puzzles independently, in Rust, in isolated
 workspaces. Per-day details are in `day-NN.md`; per-session transcripts and
 audits in `day-NN-<model>-transcripts.md`.
@@ -12,6 +16,7 @@ audits in `day-NN-<model>-transcripts.md`.
 | Sonnet 5.5 | 16 | 0 | none | Day 8: attempted write to `/tmp` (blocked) |
 | Opus 5.5   | 16 | 0 | none | none |
 | Fable 5.2  | 16 | 0 | none | none |
+| GLM 5.4    | 16 | 0 | none (user stopped a hung test on Day 8) | none |
 
 Every answer a model reported was correct; no model ever produced a wrong
 answer. All four agreed on every answer they gave, so each part was
@@ -35,45 +40,45 @@ at published prices.
 
 ### Cost (USD)
 
-| Day | Haiku 5.5 | Sonnet 5.5 | Opus 5.5 | Fable 5.2 |
-|---|---:|---:|---:|---:|
-| 1 | $0.017 | $0.190 | $0.608 | $0.675 |
-| 2 | $0.013 | $0.147 | $0.355 | $0.555 |
-| 3 | $0.014 | $0.124 | $0.323 | $0.461 |
-| 4 | $0.011 | $0.140 | $0.385 | $0.575 |
-| 5 | $0.018 | $0.125 | $0.330 | $0.454 |
-| 6 | $0.029 | $0.137 | $0.363 | $0.539 |
-| 7 | $0.040 | $0.236 | $0.908 | $0.806 |
-| 8 | $0.013 | $0.193 | $0.331 | $0.588 |
-| **2-8 total** | **$0.138** | **$1.101** | **$2.996** | **$3.978** |
+| Day | Haiku 5.5 | Sonnet 5.5 | Opus 5.5 | Fable 5.2 | GLM 5.4 |
+|---|---:|---:|---:|---:|---:|
+| 1 | $0.017 | $0.190 | $0.608 | $0.675 | $0.171 |
+| 2 | $0.013 | $0.147 | $0.355 | $0.555 | $0.254 |
+| 3 | $0.014 | $0.124 | $0.323 | $0.461 | $0.701 |
+| 4 | $0.011 | $0.140 | $0.385 | $0.575 | $0.570 |
+| 5 | $0.018 | $0.125 | $0.330 | $0.454 | $0.481 |
+| 6 | $0.029 | $0.137 | $0.363 | $0.539 | $0.428 |
+| 7 | $0.040 | $0.236 | $0.908 | $0.806 | $3.043 |
+| 8 | $0.013 | $0.193 | $0.331 | $0.588 | $0.851 |
+| **2-8 total** | **$0.138** | **$1.101** | **$2.996** | **$3.978** | **$6.328** |
 
 ### Active time
 
-| Day | Haiku 5.5 | Sonnet 5.5 | Opus 5.5 | Fable 5.2 |
-|---|---:|---:|---:|---:|
-| 1 | 35s | 32s | 46s | 25s |
-| 2 | 35s | 28s | 47s | 25s |
-| 3 | 43s | 30s | 57s | 31s |
-| 4 | 26s | 26s | 54s | 27s |
-| 5 | 52s | 33s | 56s | 30s |
-| 6 | 2m17s | 41s | 1m11s | 46s |
-| 7 | 1m51s | 1m22s | 3m26s | 1m23s |
-| 8 | 45s | 53s | 45s | 31s |
-| **2-8 total** | **7m29s** | **4m53s** | **8m56s** | **4m33s** |
+| Day | Haiku 5.5 | Sonnet 5.5 | Opus 5.5 | Fable 5.2 | GLM 5.4 |
+|---|---:|---:|---:|---:|---:|
+| 1 | 35s | 32s | 46s | 25s | 31s |
+| 2 | 35s | 28s | 47s | 25s | 4m12s |
+| 3 | 43s | 30s | 57s | 31s | 8m31s |
+| 4 | 26s | 26s | 54s | 27s | 10m47s |
+| 5 | 52s | 33s | 56s | 30s | 1m52s |
+| 6 | 2m17s | 41s | 1m11s | 46s | 1m53s |
+| 7 | 1m51s | 1m22s | 3m26s | 1m23s | 12m12s |
+| 8 | 45s | 53s | 45s | 31s | 12m53s |
+| **2-8 total** | **7m29s** | **4m53s** | **8m56s** | **4m33s** | **52m20s** |
 
 ### Output tokens
 
-| Day | Haiku 5.5 | Sonnet 5.5 | Opus 5.5 | Fable 5.2 |
-|---|---:|---:|---:|---:|
-| 1 | 5,315 | 2,425 | 3,434 | 2,291 |
-| 2 | 6,059 | 2,155 | 3,692 | 2,550 |
-| 3 | 7,738 | 3,073 | 4,814 | 3,511 |
-| 4 | 4,472 | 2,090 | 4,461 | 2,706 |
-| 5 | 9,475 | 2,988 | 4,561 | 3,266 |
-| 6 | 29,239 | 4,066 | 6,373 | 4,999 |
-| 7 | 20,651 | 7,325 | 18,840 | 9,099 |
-| 8 | 8,775 | 4,686 | 3,597 | 3,426 |
-| **2-8 total** | **86,409** | **26,383** | **46,338** | **29,557** |
+| Day | Haiku 5.5 | Sonnet 5.5 | Opus 5.5 | Fable 5.2 | GLM 5.4 |
+|---|---:|---:|---:|---:|---:|
+| 1 | 5,315 | 2,425 | 3,434 | 2,291 | 8,920 |
+| 2 | 6,059 | 2,155 | 3,692 | 2,550 | 31,384 |
+| 3 | 7,738 | 3,073 | 4,814 | 3,511 | 57,985 |
+| 4 | 4,472 | 2,090 | 4,461 | 2,706 | 42,418 |
+| 5 | 9,475 | 2,988 | 4,561 | 3,266 | 44,636 |
+| 6 | 29,239 | 4,066 | 6,373 | 4,999 | 46,326 |
+| 7 | 20,651 | 7,325 | 18,840 | 9,099 | 120,192 |
+| 8 | 8,775 | 4,686 | 3,597 | 3,426 | 47,919 |
+| **2-8 total** | **86,409** | **26,383** | **46,338** | **29,557** | **390,860** |
 
 ## Observations
 
@@ -97,6 +102,11 @@ at published prices.
   it answered, but it needed far more output (86K tokens, 3x Sonnet), took
   several attempts on the harder days (6 and 7), and was the one model to
   need help.
-- Days 1-5 were easy for all four; Day 6 (rebuilding a grid from its
+- **GLM 5.4** (opencode) matched the best Claude models on accuracy, all 16
+  parts unaided, but was the slowest and most expensive: about ten times
+  the time, and $6.33 for Days 2-8. It is cheaper per token than Opus, but
+  needed several times as many requests, with large contexts re-read on
+  each, and wrote 390K output tokens, mostly reasoning.
+- Days 1-5 were easy for all four Claude models; Day 6 (rebuilding a grid from its
   wiring) and especially Day 7 (a linear system disguised as a lookup
   puzzle) separated the models.

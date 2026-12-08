@@ -8,8 +8,8 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-MODELS = ("haiku", "sonnet", "opus", "fable")
-NAMES = {"haiku": "Haiku 5.5", "sonnet": "Sonnet 5.5", "opus": "Opus 5.5", "fable": "Fable 5.2"}
+MODELS = ("haiku", "sonnet", "opus", "fable", "glm")
+NAMES = {"haiku": "Haiku 5.5", "sonnet": "Sonnet 5.5", "opus": "Opus 5.5", "fable": "Fable 5.2", "glm": "GLM 5.4"}
 
 
 def parse(path):
@@ -19,7 +19,7 @@ def parse(path):
     for m, s in re.findall(r"Active time: (?:(\d+)m)?(\d+)s", text):
         secs += int(m or 0) * 60 + int(s)
     out = 0
-    for row in re.findall(r"^\| claude-[\w-]+ \(transcript check\) \| [\d,]+ \| ([\d,]+) \|", text, re.M):
+    for row in re.findall(r"^\| [\w./-]+ \(transcript check\) \| [\d,]+ \| ([\d,]+) \|", text, re.M):
         out += int(row.replace(",", ""))
     return cost, secs, out
 

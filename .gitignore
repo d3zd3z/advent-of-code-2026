@@ -7,3 +7,4 @@ target/
 # published. They are fetched by tools/fetch.sh and stay local only.
 problems/
 inputs/
+__pycache__/

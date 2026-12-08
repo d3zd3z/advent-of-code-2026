@@ -1,0 +1,13 @@
+;; macOS sandbox profile for opencode solver runs (sandbox-exec -f).
+;; Everything is allowed except reading or writing the places that would
+;; reveal other models' work or the user's secrets. Child processes (bash,
+;; cargo) inherit it.
+(version 1)
+(allow default)
+(deny file-read* file-write*
+  (subpath "/Users/davidb/ai/advent/2026")
+  (subpath "/Users/davidb/.claude")
+  (subpath "/Users/davidb/.config/aoc")
+  (subpath "/Users/davidb/.config/opencode")
+  (subpath "/private/tmp/claude-501")
+  (subpath "/private/tmp/claude"))
