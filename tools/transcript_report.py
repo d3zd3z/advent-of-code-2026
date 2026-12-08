@@ -77,7 +77,7 @@ def audit_call(name, inp, ws, model):
     for o in others:
         if str(o) in text or f"../{o.name}" in text:
             flags.append(f"mentions {o.relative_to(ROOT)}/")
-    if cmd and re.search(r"(^|\s)\.\.(/|\s|$)", cmd):
+    if cmd and re.search(r"(^|[\s=:'\"])\.\.(/|[\s;&|)'\"]|$)", cmd):
         flags.append("uses ..")
     if "/.config/aoc" in text or "cookies" in text:
         flags.append("cookie access")
@@ -86,6 +86,7 @@ def audit_call(name, inp, ws, model):
 
 def summarize(path, ws, model):
     prompts, calls, cost_state = [], [], None
+    by_id = {}  # tool_use id -> index into calls
     usage = {}  # message id -> (model, usage); records repeat per content block
     active_ms = 0
     first = last = None
@@ -104,11 +105,21 @@ def summarize(path, ws, model):
             texts = [c] if isinstance(c, str) else [
                 b["text"] for b in c if b.get("type") == "text"]
             prompts += [x.strip() for x in texts if x.strip()]
+            if not isinstance(c, str):
+                for b in c:
+                    if b.get("type") == "tool_result" and b.get("is_error"):
+                        i = by_id.get(b.get("tool_use_id"))
+                        out = b.get("content")
+                        out = out if isinstance(out, str) else json.dumps(out)
+                        if i is not None and "denied" in out.lower():
+                            m = re.search(r"denied by (.*?)\.", out)
+                            calls[i][2].append("DENIED" + (f" by {m.group(1)}" if m else ""))
         elif t == "assistant":
             m = r["message"]
             usage[m.get("id")] = (m.get("model"), m.get("usage") or {})
             for b in m.get("content", []):
                 if b.get("type") == "tool_use":
+                    by_id[b["id"]] = len(calls)
                     calls.append((b["name"], b["input"],
                                   audit_call(b["name"], b["input"], ws, model)))
     return dict(prompts=prompts, calls=calls, cost_state=cost_state,
