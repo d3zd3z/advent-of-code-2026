@@ -26,5 +26,28 @@
       "jj *": "deny",
       "* jj *": "deny"
     }
+  },
+  "provider": {
+    "openrouter": {
+      "models": {
+        "qwen/qwen4-max": {
+          "name": "Qwen 4 Max",
+          "tool_call": true,
+          "reasoning": true,
+          "attachment": false,
+          "temperature": true,
+          "limit": {
+            "context": 1000000,
+            "output": 131072
+          },
+          "cost": {
+            "input": 1.425,
+            "output": 4.275,
+            "cache_read": 0.07125,
+            "cache_write": 1.78125
+          }
+        }
+      }
+    }
   }
 }

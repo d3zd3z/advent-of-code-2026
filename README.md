@@ -63,5 +63,11 @@ here after each run.
   against `reports/answers.tsv`; stops at the first wrong or missing answer.
   A watchdog stops any program the model runs from its `target/` directory
   after 10 minutes (`OC_KILL_AFTER`), so a runaway test can't stall a run;
-  `tools/opencode/test_watchdog.sh` tests it.
+  `tools/opencode/test_watchdog.sh` tests it. Each model has its own config
+  (`config-NAME`) and sandbox profile, which also denies the other models'
+  workspaces, so several models can run at once.
+- To resume a day that stopped (only with the user's agreement), run
+  `run_day.sh` alone with `OC_SESSION=<its session>` and `OC_START=2` (go on
+  to part 2) or `OC_START=nudge` (send "Please continue with the task."), then
+  `run_days.sh` from the next day.
 - `tools/opencode/oc_report.py NAME DAY...` — transcript reports and audit.
